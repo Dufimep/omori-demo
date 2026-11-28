@@ -1,5 +1,7 @@
 # OMORI-like Demo (Godot 4)
 
+Repo: **https://github.com/Dufimep/omori-demo**
+
 Prototype game kecil bergaya **OMORI**: eksplorasi top-down, karakter beranimasi 4 arah, dual world (Headspace vs dunia nyata), dialog, dan battle turn-based dengan **sistem emotion**.
 
 Dibuat dengan **Godot 4.3**. Dunia dirender di **320×240** lalu di-scale 3× (piksel tajam, nearest filter), sedangkan UI dirender di **960×720** supaya teks tetap bersih dan mudah dibaca.
