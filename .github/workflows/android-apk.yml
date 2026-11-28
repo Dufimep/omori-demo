@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "assets/**"
+      - "scenes/**"
+      - "scripts/**"
+      - ".github/workflows/android-apk.yml"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Godot 4.3 + Android export templates
+        run: |
+          curl -sL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip -d "$HOME/godot"
+          chmod +x "$HOME/godot/Godot_v4.3-stable_linux.x86_64"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -sL -o templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q templates.tpz -d templates
+          cp templates/templates/android_debug.apk templates/templates/android_release.apk templates/templates/version.txt "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Point Godot to the SDK
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Create debug keystore
+        run: |
+          mkdir -p build/signing build/android
+          keytool -genkeypair -storetype JKS -keystore build/signing/debug.keystore \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Omori Demo, OU=Dev, O=Demo, L=NA, ST=NA, C=US" -noprompt
+
+      - name: Import and export APK
+        run: |
+          "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --import
+          "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --export-debug "Android" build/android/omori-demo.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: omori-demo-apk
+          path: build/android/omori-demo.apk
+          retention-days: 90
