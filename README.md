@@ -21,8 +21,9 @@ godot --path .
 
 ## Main di HP (Android)
 
-- **APK debug siap pakai**: `build/android/omori-demo.apk` (~30 MB). Copy ke HP → buka → izinkan *Install unknown apps* → install.
-- **Lewat GitHub**: upload folder `omori-demo/` sebagai repository. Workflow `.github/workflows/android-apk.yml` akan otomatis build APK tiap push. Buka tab **Actions** → pilih run terbaru → unduh artifact **omori-demo-apk** (berupa `.zip`, extract dulu di HP) → install.
+- **Download cepat dari HP**: buka **https://github.com/Dufimep/omori-demo/releases/latest** → unduh `omori-demo.apk` (~30 MB) → buka → izinkan *Install unknown apps* → install.
+- **APK lokal**: `build/android/omori-demo.apk` (tidak ikut ke repo karena ada di `.gitignore`).
+- **Auto-build**: workflow `.github/workflows/android-apk.yml` build APK tiap push ke `main`. Buka tab **Actions** → run terbaru → unduh artifact **omori-demo-apk** (`.zip`, extract dulu di HP).
 - APK ini untuk **arm64-v8a** (kebanyakan HP Android modern). Buka game dalam posisi **landscape**.
 - Tombol sentuh (D-pad, `E`, `⇄`) muncul di layar; tombol battle sudah bisa langsung diketuk.
 - Ini **debug APK** (pakai debug keystore). Kalau mau upload ke Play Store, ganti ke release keystore milikmu sendiri.
